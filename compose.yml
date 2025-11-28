@@ -1,0 +1,75 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: datacon-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: appdb
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+
+  postgres:
+    image: postgres:16
+    container_name: datacon-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: appdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+
+  mssql:
+    platform: linux/amd64
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: datacon-mssql
+    restart: always
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "Root12345!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - ./data/mssql:/var/opt/mssql
+
+  mongodb:
+    image: mongo:7
+    container_name: datacon-mongodb
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./data/mongodb:/data/db
+
+  # host:8088
+  # System: MS SQL ; Server: datacon-mssql ; Username: sa ; Password: Root12345! ; Database:
+  # System: MySQL / MariaDB ; Server: datacon-mysql ; Username: root ; Password: root ; Database: appdb
+  # System: PostgreSQL ; Server: datacon-postgres ; Username: root ; Password: root ; Database: appdb
+  adminer:
+    image: adminer
+    container_name: datacon-adminer
+    restart: always
+    ports:
+      - "8088:8080"
+
+  # host:8081
+  # admin pass
+  mongo-express:
+    image: mongo-express
+    container_name: datacon-mongo-express
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: root
+      ME_CONFIG_MONGODB_ADMINPASSWORD: root
+      ME_CONFIG_MONGODB_URL: mongodb://root:root@mongodb:27017/
